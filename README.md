@@ -105,11 +105,29 @@ Result
 {"status":"UP","groups":["liveness","readiness"]}
 ```
 
-## Get your requests back with http status code 201 and a wait time of 1000 ms
+## Get a response with status code 201 after 1000 ms
 
-* http://localhost:8003/mirror?statuscode=201&wait=1000 (1000ms)
+* curl -i "http://localhost:8003/mirror?statusCode=201&waitMs=1000&responseBody=created"
 
-returns http status code 201 and waits for 10 ms / mirrors body and headers
+The service waits 1000 ms and then returns status 201 with the body `created`. POST, PUT,
+PATCH and DELETE take the same fields as a JSON body:
+
+* curl -i -X POST -H "Content-Type: application/json" -d '{"statusCode": 503, "waitMs": 3000, "responseBody": "unavailable", "responseHeaders": {"Retry-After": "30"}}' http://localhost:8003/mirror
+
+`statusCode` must be between 100 and 599 (default 200) and `waitMs` between 0 and 60000
+(default 0). Other values return 400.
+
+## Error responses
+
+Validation errors, invalid JSON and unknown hosts at `/resolve` return Problem Details
+(RFC 9457) as `application/problem+json`:
+
+```json
+{"title":"Bad Request","status":400,"detail":"Invalid request content."}
+```
+
+A status code requested through `/mirror`, for example `statusCode=400`, comes back as
+`text/plain` with the configured body, not as Problem Details.
 
 ## Response headers and security defaults
 
@@ -143,6 +161,12 @@ Result
 
 ```txt
 ["192.168.100.101"]
+```
+
+A hostname that cannot be resolved returns 404 with the requested path in `instance`:
+
+```json
+{"title":"Not Found","status":404,"detail":"Hostname konnte nicht aufgelöst werden.","instance":"/resolve/unknown.lan"}
 ```
 
 ## Call microservice for reachability check

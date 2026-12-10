@@ -21,6 +21,10 @@ spring:
     formcontent:
       filter:
         enabled: false
+    # Fehler (Validierung, ungültiges JSON, unbekannter Host bei /resolve) einheitlich als
+    # Problem Details nach RFC 9457 (application/problem+json) statt im Format der Fehlerseite.
+    problemdetails:
+      enabled: true
   lifecycle:
     # Zeitfenster, in dem laufende Requests beim Herunterfahren des Containers
     # noch abgeschlossen werden duerfen (passt zum graceful shutdown unten).

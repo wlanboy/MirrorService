@@ -1,4 +1,4 @@
-package com.wlanboy.mirrorservice.dns;
+package com.wlanboy.mirrorservice.network;
 
 import java.io.IOException;
 import java.net.InetAddress;
@@ -6,8 +6,12 @@ import java.net.UnknownHostException;
 
 import org.springframework.stereotype.Component;
 
+/**
+ * Kapselt die blockierenden Netzwerkaufrufe von {@link InetAddress} (DNS-Auflösung und
+ * Erreichbarkeitstest), damit Tests sie ersetzen können.
+ */
 @Component
-public class DnsResolver {
+public class NetworkProbe {
 
     public InetAddress[] getAllByName(String hostname) throws UnknownHostException {
         return InetAddress.getAllByName(hostname);

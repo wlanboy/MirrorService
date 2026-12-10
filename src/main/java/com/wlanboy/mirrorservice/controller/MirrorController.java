@@ -17,8 +17,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
@@ -41,31 +39,7 @@ public class MirrorController {
     }
 
     @Operation(operationId = "mirror", summary = "Mirror GET/HEAD Request", description = "Spiegelt den GET/HEAD-Request basierend auf den Query-Parametern.")
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Erfolgreiche Antwort mit konfiguriertem Body",
-            content = @Content(mediaType = "text/plain", examples = {
-                @ExampleObject(name = "Einfache Antwort", value = "OK"),
-                @ExampleObject(name = "JSON-Body", value = "{\"status\": \"healthy\"}")
-            })
-        ),
-        @ApiResponse(responseCode = "400", description = "Ungültige Query-Parameter: statusCode außerhalb von 100 bis 599 oder waitMs außerhalb von 0 bis 60000. Ein per statusCode=400 angeforderter Fehler kommt dagegen als text/plain mit dem konfigurierten Body.",
-            content = @Content(mediaType = "application/json", examples = {
-                @ExampleObject(name = "Validierungsfehler", value = "{\"timestamp\": \"2026-01-01T12:00:00Z\", \"status\": 400, \"error\": \"Bad Request\", \"path\": \"/mirror\"}")
-            })
-        ),
-        @ApiResponse(responseCode = "4XX", description = "Konfigurierter Client-Fehler",
-            content = @Content(mediaType = "text/plain", examples = {
-                @ExampleObject(name = "Not Found (404)", summary = "statusCode=404", value = "Resource not found"),
-                @ExampleObject(name = "Too Many Requests (429)", summary = "statusCode=429", value = "Rate limit exceeded")
-            })
-        ),
-        @ApiResponse(responseCode = "5XX", description = "Konfigurierter Server-Fehler oder interner Fehler",
-            content = @Content(mediaType = "text/plain", examples = {
-                @ExampleObject(name = "Service Unavailable (503)", summary = "statusCode=503, waitMs=5000", value = "Service temporarily unavailable"),
-                @ExampleObject(name = "Gateway Timeout (504)", summary = "statusCode=504, waitMs=30000", value = "Upstream timeout")
-            })
-        )
-    })
+    @MirrorApiResponses
     @RequestMapping(method = {RequestMethod.GET, RequestMethod.HEAD})
     public ResponseEntity<String> mirrorGet(@Valid @ParameterObject MirrorInstruction instruction)
             throws InterruptedException {
@@ -91,31 +65,7 @@ public class MirrorController {
             )
         )
     )
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Erfolgreiche Antwort mit konfiguriertem Body",
-            content = @Content(mediaType = "text/plain", examples = {
-                @ExampleObject(name = "Einfache Antwort", value = "OK"),
-                @ExampleObject(name = "JSON-Body", value = "{\"result\": \"ok\"}")
-            })
-        ),
-        @ApiResponse(responseCode = "400", description = "Ungültige Instruktion: kein gültiges JSON, statusCode außerhalb von 100 bis 599 oder waitMs außerhalb von 0 bis 60000. Ein per statusCode=400 angeforderter Fehler kommt dagegen als text/plain mit dem konfigurierten Body.",
-            content = @Content(mediaType = "application/json", examples = {
-                @ExampleObject(name = "Validierungsfehler", value = "{\"timestamp\": \"2026-01-01T12:00:00Z\", \"status\": 400, \"error\": \"Bad Request\", \"path\": \"/mirror\"}")
-            })
-        ),
-        @ApiResponse(responseCode = "4XX", description = "Konfigurierter Client-Fehler",
-            content = @Content(mediaType = "text/plain", examples = {
-                @ExampleObject(name = "Bad Request (400)", summary = "statusCode=400", value = "Invalid input"),
-                @ExampleObject(name = "Unauthorized (401)", summary = "statusCode=401", value = "Authentication required")
-            })
-        ),
-        @ApiResponse(responseCode = "5XX", description = "Konfigurierter Server-Fehler oder interner Fehler",
-            content = @Content(mediaType = "text/plain", examples = {
-                @ExampleObject(name = "Internal Server Error (500)", summary = "statusCode=500", value = "Unexpected error"),
-                @ExampleObject(name = "Service Unavailable (503)", summary = "statusCode=503, waitMs=3000", value = "Service temporarily unavailable")
-            })
-        )
-    })
+    @MirrorApiResponses
     @RequestMapping(method = {RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE, RequestMethod.PATCH})
     public ResponseEntity<String> mirror(@Valid @RequestBody MirrorInstruction instruction)
             throws InterruptedException {

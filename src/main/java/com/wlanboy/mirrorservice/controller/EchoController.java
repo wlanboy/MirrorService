@@ -1,5 +1,8 @@
 package com.wlanboy.mirrorservice.controller;
 
+import static com.wlanboy.mirrorservice.controller.Limits.ECHO_MAX_BODY_BYTES;
+import static com.wlanboy.mirrorservice.controller.Limits.ECHO_MAX_BODY_KIB;
+
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -31,15 +34,13 @@ import jakarta.servlet.http.HttpServletRequestWrapper;
 @Tag(name = "Echo", description = "Gibt den empfangenen Request als JSON zurück. Zeigt, welche Header, Client-Adresse und welcher Pfad nach Ingress, Istio oder Proxy beim Dienst ankommen.")
 public class EchoController {
 
-    static final int MAX_BODY_BYTES = 64 * 1024;
-
     private static final String MASK = "***";
 
     @Operation(summary = "Request-Echo", description = """
         Gibt Methode, URL, Pfad, Query, Header, Client- und Peer-Adresse sowie den Body als JSON zurück. \
         Die Header stammen aus dem unveränderten Request, Forwarded und X-Forwarded-* sind also enthalten. \
         Werte von Authorization, Proxy-Authorization und Cookie werden maskiert. \
-        Bodies über 64 KiB werden abgeschnitten.""",
+        Bodies über\s""" + ECHO_MAX_BODY_KIB + " KiB werden abgeschnitten.",
         // Der Body wird roh aus dem Request gelesen, springdoc erkennt ihn deshalb nicht selbst.
         requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
             required = false,
@@ -59,9 +60,9 @@ public class EchoController {
         // Der liefert die effektive Client-Adresse und URL, blendet aber die Forwarded-Header aus.
         // Für Header und Peer-Adresse wird deshalb der ursprüngliche Request gelesen.
         var raw = unwrap(request);
-        byte[] body = request.getInputStream().readNBytes(MAX_BODY_BYTES + 1);
-        boolean truncated = body.length > MAX_BODY_BYTES;
-        int length = Math.min(body.length, MAX_BODY_BYTES);
+        byte[] body = request.getInputStream().readNBytes(ECHO_MAX_BODY_BYTES + 1);
+        boolean truncated = body.length > ECHO_MAX_BODY_BYTES;
+        int length = Math.min(body.length, ECHO_MAX_BODY_BYTES);
 
         var echo = new EchoResponse(
             request.getMethod(),

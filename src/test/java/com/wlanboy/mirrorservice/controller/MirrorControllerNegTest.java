@@ -153,11 +153,10 @@ class MirrorControllerNegTest {
     }
 
     // ---------------------------------------------------------
-    // 13 — statusCode=0 wird durch Record-Default auf 200 gesetzt
-    // (Jackson → Record-Konstruktor → dann Validierung)
+    // 13 — statusCode=0 ist kein gültiger Statuscode und scheitert an @Min
     // ---------------------------------------------------------
     @Test
-    void testStatusCodeZeroBecomesDefault() throws Exception {
+    void testStatusCodeZeroRejected() throws Exception {
         mockMvc.perform(post("/mirror")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
@@ -168,8 +167,9 @@ class MirrorControllerNegTest {
                       "responseHeaders": {}
                     }
                     """))
-                .andExpect(status().isOk())
-                .andExpect(content().string("DEFAULT"));
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(400));
     }
 
     // ---------------------------------------------------------

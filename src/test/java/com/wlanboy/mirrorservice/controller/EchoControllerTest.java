@@ -69,13 +69,13 @@ class EchoControllerTest {
 
     @Test
     void testEchoTruncatesLargeBody() throws Exception {
-        byte[] body = new byte[EchoController.MAX_BODY_BYTES + 100];
+        byte[] body = new byte[Limits.ECHO_MAX_BODY_BYTES + 100];
         Arrays.fill(body, (byte) 'x');
         mockMvc.perform(put("/echo/upload")
                 .contentType(MediaType.TEXT_PLAIN)
                 .content(body))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.bodyBytes").value(EchoController.MAX_BODY_BYTES))
+                .andExpect(jsonPath("$.bodyBytes").value(Limits.ECHO_MAX_BODY_BYTES))
                 .andExpect(jsonPath("$.bodyTruncated").value(true));
     }
 
