@@ -166,7 +166,7 @@ Result
 A hostname that cannot be resolved returns 404 with the requested path in `instance`:
 
 ```json
-{"title":"Not Found","status":404,"detail":"Hostname konnte nicht aufgelöst werden.","instance":"/resolve/unknown.lan"}
+{"title":"Not Found","status":404,"detail":"Hostname could not be resolved.","instance":"/resolve/unknown.lan"}
 ```
 
 ## Call microservice for reachability check

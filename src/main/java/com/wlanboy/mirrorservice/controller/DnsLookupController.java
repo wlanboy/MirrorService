@@ -45,6 +45,9 @@ public class DnsLookupController {
 
     private static final Logger log = LoggerFactory.getLogger(DnsLookupController.class);
 
+    // Englisch wie Springs eigene Problem-Details-Texte (z. B. "Invalid request content.").
+    static final String UNKNOWN_HOST_DETAIL = "Hostname could not be resolved.";
+
     private final NetworkProbe networkProbe;
 
     public DnsLookupController(NetworkProbe networkProbe) {
@@ -122,7 +125,7 @@ public class DnsLookupController {
         ),
         @ApiResponse(responseCode = "404", description = "Hostname konnte nicht aufgelöst werden (Problem Details nach RFC 9457)",
             content = @Content(mediaType = ApiExamples.PROBLEM_JSON, schema = @Schema(implementation = ProblemDetail.class), examples = {
-                @ExampleObject(name = "Unbekannter Host", value = "{\"title\": \"Not Found\", \"status\": 404, \"detail\": \"Hostname konnte nicht aufgelöst werden.\", \"instance\": \"/resolve/unbekannt.local\"}")
+                @ExampleObject(name = "Unbekannter Host", value = "{\"title\": \"Not Found\", \"status\": 404, \"detail\": \"" + UNKNOWN_HOST_DETAIL + "\", \"instance\": \"/resolve/unbekannt.local\"}")
             })
         ),
         @ApiResponse(responseCode = "500", description = "Unerwarteter Fehler", content = @Content(mediaType = "application/json"))
@@ -140,7 +143,7 @@ public class DnsLookupController {
     // selbst und antwortet mit PingResult. instance ist der Request-Pfad und enthält damit den Hostnamen.
     @ExceptionHandler(UnknownHostException.class)
     ProblemDetail unknownHost(HttpServletRequest request) {
-        var problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Hostname konnte nicht aufgelöst werden.");
+        var problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, UNKNOWN_HOST_DETAIL);
         problem.setInstance(URI.create(request.getRequestURI()));
         return problem;
     }

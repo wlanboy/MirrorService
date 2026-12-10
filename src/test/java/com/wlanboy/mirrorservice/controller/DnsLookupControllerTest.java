@@ -63,6 +63,7 @@ class DnsLookupControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.detail").value(DnsLookupController.UNKNOWN_HOST_DETAIL))
                 .andExpect(jsonPath("$.instance").value("/resolve/unknown.example"));
     }
 
