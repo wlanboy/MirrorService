@@ -5,6 +5,8 @@ MirrorService is a Spring Boot 4 service on Java 25 that mirrors HTTP requests a
 
 The container images use Spring AOT, the JDK 25 AOT cache and virtual threads; a GraalVM native image is also available ([docker.md](docker.md)). For Kubernetes there is a Helm chart ([mirror-chart/mirror-chart.md](mirror-chart/mirror-chart.md)), and a Tekton pipeline builds and pushes the image ([tekton/tekton-pipeline.md](tekton/tekton-pipeline.md)).
 
+Documentation per aspect (German): [docs/](docs/README.md)
+
 ## Dependencies
 At least: Java 25 and Maven 3.9 (or use the Maven wrapper `./mvnw`)
 
