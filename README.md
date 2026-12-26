@@ -7,6 +7,8 @@ The container images use Spring AOT, the JDK 25 AOT cache and virtual threads; a
 
 Documentation per aspect (German): [docs/](docs/README.md)
 
+`GET /llms.txt` returns a short description of the service for LLMs following [llmstxt.org](https://llmstxt.org/). The source is [src/main/resources/static/llms.txt](src/main/resources/static/llms.txt).
+
 ## Dependencies
 At least: Java 25 and Maven 3.9 (or use the Maven wrapper `./mvnw`)
 

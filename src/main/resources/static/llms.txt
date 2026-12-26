@@ -1,0 +1,47 @@
+# MirrorService
+
+> Spring Boot 4 service on Java 25 that mirrors HTTP requests with a configurable status code, delay, body and headers, and also resolves DNS names, checks host reachability and echoes incoming requests.
+
+MirrorService is a test tool for timeouts, error handling and header processing of HTTP clients, proxies and ingresses. It has no login.
+
+Run it with `./mvnw spring-boot:run`, as JAR (`java -jar target/mirrorservice-<version>.jar`) or as container image (`docker run -p 8003:8003 wlanboy/mirrorservice:latest`). The API listens on port 8003 (environment variable `PORT`), Actuator on the separate management port 8081. Set `MIRROR_ALLOW_SET_COOKIE=true` to pass `Set-Cookie` headers through `/mirror`.
+
+## API
+
+API endpoints on port 8003. Validation errors, invalid JSON and unknown hosts at `/resolve` return Problem Details (RFC 9457, `application/problem+json`).
+
+- `GET|HEAD /mirror`: query parameters `statusCode` (100 to 599, default 200), `waitMs` (0 to 60000, default 0), `responseBody` (text) and `responseHeaders[<name>]=<value>`. Waits `waitMs` milliseconds, then answers with the requested status code, body and headers. Values out of range return 400.
+- `POST|PUT|PATCH|DELETE /mirror`: same fields as JSON body, e.g. `{"statusCode": 503, "waitMs": 3000, "responseBody": "unavailable", "responseHeaders": {"Retry-After": "30"}}`.
+- `GET /resolve/{hostname}`: JSON array with the resolved IP addresses, e.g. `["192.168.100.101"]`. Unknown host returns 404.
+- `GET /ping/{hostname}?timeoutMs=<ms>`: reachability check via `InetAddress.isReachable`, `timeoutMs` 1 to 10000 (default 1000). Returns JSON `{"hostname", "resolvedIp", "reachable", "responseTimeMs"}`. Unreachable host returns 408, unknown host 404. Without `CAP_NET_RAW` (the container images) Java tries a TCP connection to port 7 instead of ICMP.
+- `GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS /echo/**`: returns the request as the service received it, as JSON with the fields `method`, `url`, `path`, `query`, `remoteAddress`, `peerAddress`, `headers`, `body` (max. 64 KiB), `bodyBytes` and `bodyTruncated`. Also matches `/echo` itself. The service masks the values of `Authorization`, `Proxy-Authorization` and cookies.
+- `GET /`: start page (HTML) with a link to the Swagger UI.
+- `GET /swagger-ui.html`: Swagger UI. `GET /v3/api-docs`: OpenAPI document as JSON.
+- `GET /llms.txt`: this file (`text/plain`).
+
+Every `/mirror` and `/echo` response carries `Content-Security-Policy: sandbox` and `X-Content-Type-Options: nosniff`. At `/mirror` the caller can override both in `responseHeaders`. The service drops `Set-Cookie` by default and reports it in `X-Mirror-Blocked-Header`.
+
+Actuator on port 8081:
+
+- `GET /actuator/health`: `UP` or `DOWN` without details.
+- `GET /actuator/health/liveness`, `GET /actuator/health/readiness`: Kubernetes probes.
+- `GET /actuator/info`: build information.
+- `GET /actuator/metrics`, `GET /actuator/prometheus`: Micrometer metrics, Prometheus format.
+
+## Docs
+
+- [README](https://github.com/wlanboy/MirrorService/blob/main/README.md): overview, build, run and examples for every endpoint
+- [OpenAPI document](https://github.com/wlanboy/MirrorService/blob/main/openapi.json): checked-in API description
+- [Documentation index (German)](https://github.com/wlanboy/MirrorService/blob/main/docs/README.md): one file per aspect
+- [/mirror (German)](https://github.com/wlanboy/MirrorService/blob/main/docs/mirror.md): status, delay, body and headers
+- [/echo (German)](https://github.com/wlanboy/MirrorService/blob/main/docs/echo.md): request echo
+- [Security (German)](https://github.com/wlanboy/MirrorService/blob/main/docs/sicherheit.md): security defaults and hardening
+- [Configuration (German)](https://github.com/wlanboy/MirrorService/blob/main/docs/konfiguration.md): properties and environment variables
+- [Monitoring (German)](https://github.com/wlanboy/MirrorService/blob/main/docs/monitoring.md): Actuator, health probes, Prometheus
+
+## Optional
+
+- [Container images](https://github.com/wlanboy/MirrorService/blob/main/docker.md): Dockerfiles, Spring AOT, AOT cache, native image
+- [Helm chart](https://github.com/wlanboy/MirrorService/blob/main/mirror-chart/mirror-chart.md): Kubernetes deployment
+- [Tekton pipeline](https://github.com/wlanboy/MirrorService/blob/main/tekton/tekton-pipeline.md): image build and push in the cluster
+- [Error responses (German)](https://github.com/wlanboy/MirrorService/blob/main/docs/fehlerbehandlung.md): Problem Details
